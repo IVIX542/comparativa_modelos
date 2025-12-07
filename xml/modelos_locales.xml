@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<models>
+    <!-- Modelos Raspberry Pi / Jetson Nano (Bajo Consumo) -->
+    <model name="TinyLlama-1.1B (RPi 5)">
+        <speed>45.0</speed>
+        <watts>5.0</watts>
+        <logic>45</logic>
+        <creativity>40</creativity>
+        <riddles>30</riddles>
+        <context>2048</context>
+    </model>
+    
+    <model name="Phi-2-2.7B (Jetson Orin Nano)">
+        <speed>55.5</speed>
+        <watts>12.0</watts>
+        <logic>65</logic>
+        <creativity>60</creativity>
+        <riddles>55</riddles>
+        <context>4096</context>
+    </model>
+
+    <!-- Modelos Portátiles (Macbook Air / Pro / Windows NPU) -->
+    <model name="Gemma-7B-it (Macbook Air M2)">
+        <speed>38.0</speed>
+        <watts>18.0</watts>
+        <logic>72</logic>
+        <creativity>68</creativity>
+        <riddles>65</riddles>
+        <context>8192</context>
+    </model>
+    
+    <model name="Mistral-7B-Instruct-v0.2 (RTX 4060 Laptop)">
+        <speed>85.0</speed>
+        <watts>65.0</watts>
+        <logic>78</logic>
+        <creativity>75</creativity>
+        <riddles>70</riddles>
+        <context>32000</context>
+    </model>
+</models>

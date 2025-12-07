@@ -1,0 +1,58 @@
+<models>
+    <model name="gemma2:2b">
+        <!--  Parámetros del modelo en Billones (ej: 8, 70, 0.5)  -->
+        <params>2</params>
+        <!--  Velocidad de generación (Tokens por segundo)  -->
+        <speed>18.42</speed>
+        <!--  Time To First Token en milisegundos (Latencia inicial)  -->
+        <ttft>415.8</ttft>
+        <!--  Cantidad total de tokens generados en la respuesta de prueba  -->
+        <response_tokens>13</response_tokens>
+        <!--  Puntuación Lógica (0-100)  -->
+        <logic>100</logic>
+        <!--  Puntuación Creatividad (0-100)  -->
+        <creativity>60</creativity>
+        <!--  Puntuación en Acertijos/Reasoning (0-100)  -->
+        <riddles>N/A</riddles>
+        <!--  Ventana de Contexto Soportada (ej: 4096, 32000)  -->
+        <context>8192</context>
+    </model>
+
+    <model name="qwen3:0.6b">
+        <!--  Parámetros del modelo en Billones (ej: 8, 70, 0.5)  -->
+        <params>0.6</params>
+        <!--  Velocidad de generación (Tokens por segundo)  -->
+        <speed>42.54</speed>
+        <!--  Time To First Token en milisegundos (Latencia inicial)  -->
+        <ttft>301.8</ttft>
+        <!--  Cantidad total de tokens generados en la respuesta de prueba  -->
+        <response_tokens>175</response_tokens>
+        <!--  Puntuación Lógica (0-100)  -->
+        <logic>80</logic>
+        <!--  Puntuación Creatividad (0-100)  -->
+        <creativity>75</creativity>
+        <!--  Puntuación en Acertijos/Reasoning (0-100)  -->
+        <riddles>95</riddles>
+        <!--  Ventana de Contexto Soportada (ej: 4096, 32000)  -->
+        <context>32768</context>
+    </model>
+    
+    <model name="llama3.2:3b">
+        <!--  Parámetros del modelo en Billones (ej: 8, 70, 0.5)  -->
+        <params>3</params>
+        <!--  Velocidad de generación (Tokens por segundo)  -->
+        <speed>16.31</speed>
+        <!--  Time To First Token en milisegundos (Latencia inicial)  -->
+        <ttft>391.9</ttft>
+        <!--  Cantidad total de tokens generados en la respuesta de prueba  -->
+        <response_tokens>11</response_tokens>
+        <!--  Puntuación Lógica (0-100)  -->
+        <logic>75</logic>
+        <!--  Puntuación Creatividad (0-100)  -->
+        <creativity>60</creativity>
+        <!--  Puntuación en Acertijos/Reasoning (0-100)  -->
+        <riddles>N/A</riddles>
+        <!--  Ventana de Contexto Soportada (ej: 4096, 32000)  -->
+        <context>128000</context>
+    </model>
+</models>

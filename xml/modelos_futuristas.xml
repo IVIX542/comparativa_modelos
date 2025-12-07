@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<models>
+    <!-- Modelos de Futuro Cercano en Edge (Hypothetical) -->
+    <model name="Llama-4-8B-Pro (NextGen NPU)">
+        <speed>120.0</speed>
+        <watts>8.0</watts>
+        <logic>88</logic>
+        <creativity>85</creativity>
+        <riddles>80</riddles>
+        <context>128000</context>
+    </model>
+
+    <model name="Apple-GPT-Nano (M5 Chip)">
+        <speed>200.0</speed>
+        <watts>5.0</watts>
+        <logic>82</logic>
+        <creativity>78</creativity>
+        <riddles>75</riddles>
+        <context>64000</context>
+    </model>
+
+    <model name="NVIDIA-Titan-Compact (Jetson Thor)">
+        <speed>95.0</speed>
+        <watts>15.0</watts>
+        <logic>92</logic>
+        <creativity>90</creativity>
+        <riddles>88</riddles>
+        <context>1000000</context>
+    </model>
+</models>

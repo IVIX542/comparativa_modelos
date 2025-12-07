@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<models>
+    <!-- Actualización de modelo base para probar merge -->
+    <model name="Llama-3-8B (Jetson)">
+        <speed>28.5</speed> <!-- Optimizado con TensorRT-LLM -->
+        <watts>11.5</watts> <!-- Undervolting -->
+        <logic>78</logic>
+        <creativity>75</creativity>
+        <riddles>60</riddles>
+        <context>8192</context> <!-- Contexto extendido con RoPE scaling -->
+    </model>
+
+    <!-- Nuevo competidor en el mismo rango -->
+    <model name="Qwen1.5-7B-Chat (Jetson)">
+        <speed>32.0</speed>
+        <watts>12.0</watts>
+        <logic>76</logic>
+        <creativity>72</creativity>
+        <riddles>68</riddles>
+        <context>32000</context>
+    </model>
+</models>

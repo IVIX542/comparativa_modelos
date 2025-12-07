@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<models>
+
+  <model name="Llama-3-8B-Instruct (Mac)">
+    <params>8</params>
+    <speed>65</speed> <watts>22</watts>
+    <logic>82</logic>
+    <creativity>78</creativity>
+    <riddles>70</riddles>
+    <context>8192</context>
+  </model>
+
+  <model name="Llama-3-8B-Quantized (Jetson)">
+    <params>8</params>
+    <speed>32</speed> <watts>15</watts> <logic>80</logic> <creativity>76</creativity>
+    <riddles>68</riddles>
+    <context>8192</context>
+  </model>
+
+
+  <model name="Mistral-7B-v0.3 (Mac)">
+    <params>7</params>
+    <speed>75</speed>
+    <watts>18</watts>
+    <logic>76</logic>
+    <creativity>72</creativity>
+    <riddles>65</riddles>
+    <context>32768</context>
+  </model>
+
+  <model name="Mistral-7B-Quantized (Jetson)">
+    <params>7</params>
+    <speed>38</speed>
+    <watts>10</watts> <logic>75</logic>
+    <creativity>70</creativity>
+    <riddles>64</riddles>
+    <context>32768</context>
+  </model>
+
+
+  <model name="Phi-3-Mini (Mac)">
+    <params>3.8</params>
+    <speed>110</speed> <watts>12</watts>
+    <logic>74</logic>
+    <creativity>60</creativity>
+    <riddles>55</riddles>
+    <context>128000</context>
+  </model>
+
+  <model name="Phi-3-Mini-Quantized (Jetson)">
+    <params>3.8</params>
+    <speed>60</speed> <watts>7</watts>  <logic>73</logic>
+    <creativity>59</creativity>
+    <riddles>54</riddles>
+    <context>128000</context>
+  </model>
+
+
+  <model name="Gemma-2-9B-It (Mac)">
+    <params>9</params>
+    <speed>45</speed>
+    <watts>28</watts>
+    <logic>88</logic>
+    <creativity>85</creativity>
+    <riddles>82</riddles>
+    <context>8192</context>
+  </model>
+
+  <model name="Gemma-2-9B-Quantized (Jetson)">
+    <params>9</params>
+    <speed>20</speed> <watts>25</watts> <logic>86</logic>
+    <creativity>83</creativity>
+    <riddles>80</riddles>
+    <context>8192</context>
+  </model>
+
+</models>

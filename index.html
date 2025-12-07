@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge AI Benchmark</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+    <style>
+        :root {
+            /* MD3 Dark Theme Tokens */
+            --md-sys-color-background: #111411;
+            --md-sys-color-on-background: #e2e3dd;
+
+            --md-sys-color-surface: #111411;
+            --md-sys-color-surface-container: #1e211e;
+            --md-sys-color-surface-container-high: #282b28;
+
+            --md-sys-color-primary: #8cd698;
+            --md-sys-color-on-primary: #003913;
+            --md-sys-color-primary-container: #00521f;
+            --md-sys-color-on-primary-container: #a7f3b2;
+
+            --md-sys-color-secondary: #baccb6;
+            --md-sys-color-on-secondary: #253425;
+            --md-sys-color-secondary-container: #3b4b3b;
+            --md-sys-color-on-secondary-container: #d6e8d2;
+
+            --md-sys-color-tertiary: #a0cfcf;
+            --md-sys-color-on-tertiary: #003738;
+            --md-sys-color-tertiary-container: #1e4e4e;
+            --md-sys-color-on-tertiary-container: #bbebe7;
+
+            --md-sys-color-outline: #8d938b;
+            --md-sys-color-outline-variant: #434842;
+
+            /* Type System */
+            --md-sys-typescale-headline-large: 400 32px/40px 'Roboto', sans-serif;
+            --md-sys-typescale-title-medium: 500 16px/24px 'Roboto', sans-serif;
+            --md-sys-typescale-body-medium: 400 14px/20px 'Roboto', sans-serif;
+            --md-sys-typescale-label-large: 500 14px/20px 'Roboto', sans-serif;
+
+            /* Elevation & Shape */
+            --md-sys-shape-corner-large: 16px;
+            --md-sys-shape-corner-full: 9999px;
+            --md-sys-elevation-level2: 0px 4px 8px 3px rgba(0, 0, 0, 0.15);
+        }
+
+        @font-face {
+            font-family: 'Roboto';
+            font-style: normal;
+            font-weight: 400;
+            src: local('Roboto'), local('Segoe UI'), local('San Francisco');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            font: var(--md-sys-typescale-body-medium);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Top App Bar --- */
+        .top-app-bar {
+            height: 64px;
+            padding: 0 16px 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--md-sys-color-surface);
+            flex-shrink: 0;
+            z-index: 20;
+            gap: 16px;
+        }
+
+        .bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .headline {
+            font: var(--md-sys-typescale-headline-large);
+            font-size: 22px;
+            color: var(--md-sys-color-on-background);
+            white-space: nowrap;
+        }
+
+        /* WIDGETS */
+        .widgets-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .widgets-section::-webkit-scrollbar {
+            display: none;
+        }
+
+        .widget-pill {
+            background: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-on-surface);
+            height: 32px;
+            padding: 0 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--md-sys-color-outline-variant);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .widget-pill.hidden {
+            display: none;
+        }
+
+        .widget-pill svg {
+            width: 16px;
+            height: 16px;
+            color: var(--md-sys-color-primary);
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-background);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .icon-btn:active {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* --- Layout --- */
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Navigation Drawer --- */
+        .drawer {
+            width: 300px;
+            background: var(--md-sys-color-surface-container);
+            padding: 24px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-right: 1px solid transparent;
+
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+            z-index: 30;
+            border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0;
+            box-shadow: var(--md-sys-elevation-level2);
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .scrim {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 25;
+        }
+
+        .scrim.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- Content --- */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--md-sys-color-surface-container-high);
+            border-radius: var(--md-sys-shape-corner-large);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+            transition: all 0.4s cubic-bezier(0.2, 0, 0, 1);
+            position: relative;
+            transform-origin: center;
+        }
+
+        .card.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            border-radius: 0;
+            z-index: 100;
+            max-width: none;
+            grid-column: span 2;
+        }
+
+        .card.outlined {
+            border: 1px solid var(--md-sys-color-outline-variant);
+            background: transparent;
+        }
+
+        .card.fullscreen.outlined {
+            background: var(--md-sys-color-surface);
+            border: none;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font: var(--md-sys-typescale-title-medium);
+            color: var(--md-sys-color-on-background);
+        }
+
+        /* --- UI Elements --- */
+        .btn-tonal {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            border: none;
+            height: 48px;
+            padding: 0 24px;
+            border-radius: var(--md-sys-shape-corner-full);
+            font: var(--md-sys-typescale-label-large);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn-tonal:hover {
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            filter: brightness(1.05);
+        }
+
+        .btn-text {
+            background: transparent;
+            color: var(--md-sys-color-primary);
+            border: none;
+            min-height: 40px;
+            padding: 0 12px;
+            border-radius: var(--md-sys-shape-corner-full);
+            font: var(--md-sys-typescale-label-large);
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .btn-text:hover {
+            background: rgba(140, 214, 152, 0.08);
+        }
+
+        .list-header {
+            padding: 16px 16px 8px 16px;
+            font: var(--md-sys-typescale-label-large);
+            color: var(--md-sys-color-primary);
+        }
+
+        .list-item {
+            height: 64px;
+            /* Slightly taller for subtitles */
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: var(--md-sys-shape-corner-full);
+            cursor: pointer;
+            color: var(--md-sys-color-on-surface);
+            transition: background 0.2s;
+            margin: 0 4px;
+        }
+
+        .list-item.active {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .checkbox-md {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--md-sys-color-outline);
+            border-radius: 2px;
+            display: grid;
+            place-content: center;
+        }
+
+        .list-item.active .checkbox-md {
+            background: var(--md-sys-color-primary);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .expand-btn {
+            background: transparent;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .expand-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .card.fullscreen .expand-btn svg {
+            transform: rotate(180deg);
+        }
+
+        /* --- Footer / FAB --- */
+        .fab {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border: none;
+            box-shadow: var(--md-sys-elevation-level2);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* --- Desktop --- */
+        @media (min-width: 900px) {
+            .drawer {
+                position: relative;
+                transform: none;
+                background: var(--md-sys-color-surface);
+                border-right: 1px solid var(--md-sys-color-outline-variant);
+                box-shadow: none;
+                width: 360px;
+                border-radius: 0;
+            }
+
+            .scrim,
+            .menu-btn {
+                display: none;
+            }
+
+            .content {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                grid-auto-rows: minmax(300px, auto);
+                gap: 24px;
+                max-width: 1400px;
+                margin: 0 auto;
+                width: 100%;
+            }
+
+            .card.wide {
+                grid-column: span 2;
+            }
+
+            .fab {
+                display: none;
+            }
+        }
+
+        #tooltip {
+            position: fixed;
+            background: var(--md-sys-color-surface-container);
+            color: var(--md-sys-color-on-surface);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 200;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4);
+            max-width: 250px;
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-app-bar">
+        <div class="bar-left">
+            <button class="icon-btn menu-btn" onclick="setDrawer(true)">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
+                </svg>
+            </button>
+            <span class="headline">EdgeBench</span>
+        </div>
+
+        <div class="widgets-section">
+            <div id="locationWidget" class="widget-pill" title="Ubicación Actual">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                </svg>
+                <span id="locationText">Localizando...</span>
+            </div>
+            <div id="weatherWidget" class="widget-pill" title="Clima">
+                <span id="weatherIcon" style="font-size:16px;">☁️</span>
+                <span id="weatherText">--</span>
+            </div>
+            <div id="xmlDateWidget" class="widget-pill hidden" title="Última modificación XML">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                </svg>
+                <span id="xmlDateText">--/--</span>
+            </div>
+            <div id="clockWidget" class="widget-pill" title="Hora Actual">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                </svg>
+                <span id="clockText">00:00:00</span>
+            </div>
+        </div>
+
+        <button class="icon-btn" onclick="toggleInfo()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+            </svg>
+        </button>
+    </header>
+
+    <div class="container">
+        <div class="scrim" id="scrim" onclick="setDrawer(false)"></div>
+        <nav class="drawer" id="drawer">
+            <div style="padding: 16px 16px 24px;">
+                <h2 style="font: var(--md-sys-typescale-title-medium);">Configuración</h2>
+                <div style="font: var(--md-sys-typescale-body-medium); color: var(--md-sys-color-outline);">Gestiona
+                    archivos y modelos</div>
+            </div>
+            <label class="btn-tonal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5z" />
+                </svg>
+                Subir XML
+                <input type="file" id="xmlInput" accept=".xml">
+            </label>
+            <button class="btn-text" onclick="downloadTemplate()">📄 Descargar Plantilla</button>
+            <button class="btn-text" onclick="resetData()">↺ Restaurar Datos</button>
+            <div class="list-header">Modelos Comparados</div>
+            <div id="modelList" style="display: flex; flex-direction: column; gap: 4px; overflow-y: auto;"></div>
+        </nav>
+
+        <main class="content">
+            <div class="card" id="card-speed">
+                <div class="card-header">
+                    <div class="card-title">Velocidad (Tokens/s)</div>
+                    <button class="expand-btn" onclick="toggleFS('card-speed')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="canvas-container" onclick="toggleFS('card-speed')">
+                    <canvas id="speedChart"></canvas>
+                </div>
+            </div>
+            <div class="card" id="card-latency">
+                <div class="card-header">
+                    <div class="card-title">Latencia (ms) vs Tokens</div>
+                    <button class="expand-btn" onclick="toggleFS('card-latency')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="canvas-container" onclick="toggleFS('card-latency')">
+                    <canvas id="latencyChart"></canvas>
+                </div>
+            </div>
+            <div class="card wide outlined" id="card-radar">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Calidad Ponderada</div>
+                        <div id="radarScaleLabel" style="font-size:12px; color:var(--md-sys-color-outline);">
+                            Escalado relativo a 8B Params
+                        </div>
+                    </div>
+                    <button class="expand-btn" onclick="toggleFS('card-radar')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="canvas-container" onclick="toggleFS('card-radar')">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div id="radarLegend"
+                    style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 12px;"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="tooltip"></div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DE MODELOS POR DEFECTO
+        // ==========================================
+        // Si tienes un SERVIDOR WEB activo (localhost con LiveServer, Apache, etc.),
+        // puedes usar la ruta del archivo aquí:
+        const XML_FILE_PATH = 'xml/ollama1.xml';
+
+        // Si ejecutas el archivo HTML DIRECTAMENTE (file://), los navegadores bloquean 
+        // la lectura de archivos externos por seguridad (CORS).
+        // En ese caso, la aplicación usará automáticamente estos datos incrustados:
+        const DEFAULT_EMBEDDED_XML = `
+<models>
+    <model name="gemma2:2b">
+        <params>2</params> <speed>18.42</speed> <ttft>415.8</ttft> <response_tokens>13</response_tokens>
+        <logic>100</logic> <creativity>60</creativity> <riddles>N/A</riddles> <context>8192</context>
+    </model>
+    <model name="qwen3:0.6b">
+        <params>0.6</params> <speed>42.54</speed> <ttft>301.8</ttft> <response_tokens>175</response_tokens>
+        <logic>80</logic> <creativity>75</creativity> <riddles>95</riddles> <context>32768</context>
+    </model>
+    <model name="llama3.2:3b">
+        <params>3</params> <speed>16.31</speed> <ttft>391.9</ttft> <response_tokens>11</response_tokens>
+        <logic>75</logic> <creativity>60</creativity> <riddles>N/A</riddles> <context>128000</context>
+    </model>
+</models>`;
+        // ==========================================
+
+        const defaultModels = [];
+        let models = [];
+        let activeIds = [];
+
+        const els = {
+            drawer: document.getElementById('drawer'),
+            scrim: document.getElementById('scrim'),
+            xmlInput: document.getElementById('xmlInput'),
+            modelList: document.getElementById('modelList'),
+            speedChart: document.getElementById('speedChart'),
+            latencyChart: document.getElementById('latencyChart'),
+            radarChart: document.getElementById('radarChart'),
+            radarLegend: document.getElementById('radarLegend'),
+            radarScaleLabel: document.getElementById('radarScaleLabel'),
+            tooltip: document.getElementById('tooltip'),
+            clockText: document.getElementById('clockText'),
+            xmlDateWidget: document.getElementById('xmlDateWidget'),
+            xmlDateText: document.getElementById('xmlDateText'),
+            weatherText: document.getElementById('weatherText'),
+            weatherIcon: document.getElementById('weatherIcon'),
+            locationText: document.getElementById('locationText')
+        };
+
+        function updateClock() {
+            const now = new Date();
+            els.clockText.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function getWeatherIcon(code) {
+            if (code === 0) return '☀️';
+            if (code >= 1 && code <= 3) return '⛅';
+            if (code >= 45 && code <= 48) return '🌫️';
+            if (code >= 51 && code <= 55) return '🌦️';
+            if (code >= 61 && code <= 67) return '🌧️';
+            if (code >= 71 && code <= 77) return '❄️';
+            if (code >= 80 && code <= 82) return '🌦️';
+            if (code >= 95 && code <= 99) return '⛈️';
+            return '☁️';
+        }
+
+        function initGeodata() {
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(async (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    try {
+                        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+                        const data = await res.json();
+                        if (data.current_weather) {
+                            const t = Math.round(data.current_weather.temperature);
+                            const code = data.current_weather.weathercode;
+                            const unit = data.current_weather_units?.temperature || '°C';
+                            els.weatherIcon.textContent = getWeatherIcon(code);
+                            els.weatherText.textContent = `${t}${unit}`;
+                        }
+                    } catch (e) { console.error(e); }
+
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                        const data = await res.json();
+                        const addr = data.address;
+                        const city = addr.city || addr.town || addr.village || addr.municipality || 'Desconocido';
+                        els.locationText.textContent = city;
+                    } catch (e) {
+                        els.locationText.textContent = "GPS Error";
+                    }
+                }, () => {
+                    els.locationText.textContent = "No Permiso";
+                    els.weatherText.textContent = "N/A";
+                });
+            } else {
+                els.locationText.textContent = "No Soportado";
+            }
+        }
+        initGeodata();
+
+        function setDrawer(open) {
+            if (open) {
+                els.drawer.classList.add('open');
+                els.scrim.classList.add('open');
+            } else {
+                els.drawer.classList.remove('open');
+                els.scrim.classList.remove('open');
+            }
+        }
+
+        function toggleInfo() {
+            alert("Los valores de calidad ahora se escalan según el nº de parámetros. Un modelo pequeño (4B) con puntuación 100 se mostrará más pequeño que un modelo grande (8B) con puntuación 100.");
+        }
+
+        function toggleFS(cardId) {
+            const card = document.getElementById(cardId);
+            const isFull = card.classList.contains('fullscreen');
+            document.querySelectorAll('.card.fullscreen').forEach(c => c.classList.remove('fullscreen'));
+            if (!isFull) card.classList.add('fullscreen');
+            let start = Date.now();
+            const frame = () => {
+                renderCharts();
+                if (Date.now() - start < 450) requestAnimationFrame(frame);
+            }
+            frame();
+        }
+
+        async function init() {
+            await loadDefaultXML();
+            requestAnimationFrame(renderCharts);
+            window.addEventListener('resize', renderCharts);
+            els.xmlInput.addEventListener('change', handleUpload);
+        }
+
+        async function loadDefaultXML() {
+            try {
+                // Try fetching external file first
+                const res = await fetch(XML_FILE_PATH);
+                if (res.ok) {
+                    const text = await res.text();
+                    parseXMLData(text);
+
+                    // Try to get date from header if served via HTTP
+                    const lastMod = res.headers.get('Last-Modified');
+                    if (lastMod) {
+                        els.xmlDateText.textContent = new Date(lastMod).toLocaleDateString();
+                    } else {
+                        els.xmlDateText.textContent = new Date().toLocaleDateString();
+                    }
+                    els.xmlDateWidget.classList.remove('hidden');
+
+                } else {
+                    throw new Error("File not found or CORS blocked");
+                }
+            } catch (e) {
+                console.log("Using Embedded XML due to:", e.message);
+                parseXMLData(DEFAULT_EMBEDDED_XML);
+
+                // Fallback Date: Use current date as 'Load Date' since we can't access file metadata
+                els.xmlDateText.textContent = new Date().toLocaleDateString();
+                els.xmlDateWidget.classList.remove('hidden');
+            }
+        }
+
+        function resetData() {
+            loadDefaultXML();
+        }
+
+        function parseXMLData(xmlString) {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(xmlString, "text/xml");
+            const nodes = xml.getElementsByTagName('model');
+            if (nodes.length) {
+                const newModels = [];
+                const colors = ['#8cd698', '#baccb6', '#d0bcff', '#ccc2dc', '#f2b8b5', '#f9dedc', '#4ade80', '#e2e8f0'];
+                Array.from(nodes).forEach(node => {
+                    const getVal = (tag, def = 0) => {
+                        const el = node.getElementsByTagName(tag)[0];
+                        if (!el) return def;
+                        const t = el.textContent.trim();
+                        return (t === 'N/A' || t === '') ? 0 : (parseFloat(t) || def);
+                    };
+
+                    newModels.push({
+                        name: node.getAttribute('name') || 'Unknown',
+                        params: getVal('params', 8),
+                        speed: getVal('speed'),
+                        ttft: getVal('ttft'),
+                        response_tokens: getVal('response_tokens'),
+                        logic: getVal('logic', 50),
+                        creativity: getVal('creativity', 50),
+                        riddles: getVal('riddles', 50),
+                        context: getVal('context')
+                    });
+                });
+
+                activeIds = [];
+                models = newModels.map((m, i) => ({ ...m, id: 'n' + i, color: colors[i % colors.length] }));
+                activeIds = models.map(m => m.id);
+                renderList();
+                renderCharts();
+            }
+        }
+
+        function downloadTemplate() {
+            const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<models>
+    <model name="Ejemplo-Modelo-1">
+        <params>8</params>
+        <speed>45.5</speed> 
+        <ttft>150</ttft>
+        <response_tokens>1024</response_tokens>
+        <logic>85</logic>
+        <creativity>70</creativity>
+        <riddles>60</riddles>
+        <context>8192</context>
+    </model>
+</models>`;
+            const blob = new Blob([xml], { type: 'text/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'plantilla.xml';
+            a.click();
+        }
+
+        function renderList() {
+            els.modelList.innerHTML = '';
+            models.forEach(m => {
+                const active = activeIds.includes(m.id);
+                const item = document.createElement('div');
+                item.className = `list-item ${active ? 'active' : ''}`;
+                item.onclick = () => toggleModel(m.id);
+                item.innerHTML = `
+                    <div style="width:24px; height:24px; border-radius:12px; background:${m.color}; display:flex; align-items:center; justify-content:center; color:#000; font-size:12px; font-weight:bold;">${m.name[0]}</div>
+                    <div style="flex:1; overflow:hidden;">
+                        <div style="font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</div>
+                        <div style="font-size:11px; opacity:0.7;">${m.params}B Params</div>
+                    </div>
+                    <div class="checkbox-md" style="${active ? 'background:var(--md-sys-color-primary); border:none' : ''}">
+                        ${active ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#000"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>' : ''}
+                    </div>
+                `;
+                els.modelList.appendChild(item);
+            });
+            updateLegend();
+        }
+
+        function toggleModel(id) {
+            if (activeIds.includes(id)) activeIds = activeIds.filter(x => x !== id); else activeIds.push(id);
+            renderList();
+            renderCharts();
+        }
+
+        function handleUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const modDate = new Date(file.lastModified);
+            els.xmlDateText.textContent = modDate.toLocaleDateString();
+            els.xmlDateWidget.classList.remove('hidden');
+            const reader = new FileReader();
+            reader.onload = (evt) => parseXMLData(evt.target.result);
+            reader.readAsText(file);
+        }
+
+        function updateLegend() {
+            els.radarLegend.innerHTML = '';
+            const active = models.filter(m => activeIds.includes(m.id));
+            active.forEach(m => {
+                const div = document.createElement('div');
+                div.style.cssText = 'display:flex; align-items:center; gap:6px; color:var(--md-sys-color-on-surface-variant); max-width: 160px;';
+                div.title = `${m.name} (${m.params}B)`;
+                div.innerHTML = `
+                    <div style="width:10px; height:10px; border-radius:50%; flex-shrink:0; background:${m.color}"></div>
+                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name} (${m.params}B)</span>
+                `;
+                els.radarLegend.appendChild(div);
+            });
+        }
+
+        function setupCanvas(id) {
+            const canvas = document.getElementById(id);
+            const parent = canvas.parentElement;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = parent.getBoundingClientRect();
+            if (rect.width === 0) return { ctx: canvas.getContext('2d'), w: 0, h: 0 };
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        function renderCharts() {
+            const data = models.filter(m => activeIds.includes(m.id));
+            const maxParams = Math.max(...data.map(d => d.params)) || 8;
+            els.radarScaleLabel.textContent = `Escalado relativo a ${maxParams}B Params`;
+            drawBar(document.getElementById('speedChart'), data, 'speed', ' tk/s');
+            drawGroupedBar(document.getElementById('latencyChart'), data);
+            drawRadar(document.getElementById('radarChart'), data, maxParams);
+        }
+
+        function drawBar(canvas, data, key, suffix) {
+            const { ctx, w, h } = setupCanvas(canvas.id);
+            if (!w || !data.length) return;
+            const max = Math.max(...data.map(d => d[key])) * 1.1 || 10;
+            const marginLeft = 40; const marginRight = 20;
+            const availW = w - marginLeft - marginRight;
+            const gap = availW / data.length;
+            const barW = Math.min(48, gap * 0.7);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = h - 24 - ((h - 40) * (i / 4));
+                ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w, y); ctx.stroke();
+                ctx.fillStyle = '#8d938b'; ctx.font = '12px Roboto'; ctx.textAlign = 'right';
+                ctx.fillText(Math.round(max * (i / 4)), 35, y + 4);
+            }
+            data.forEach((d, i) => {
+                const x = marginLeft + (i * gap) + (gap - barW) / 2;
+                const valH = (d[key] / max) * (h - 40);
+                const y = h - 24 - valH;
+                ctx.fillStyle = d.color;
+                ctx.beginPath(); ctx.roundRect(x, y, barW, valH, [8, 8, 0, 0]); ctx.fill();
+                ctx.fillStyle = '#e2e3dd'; ctx.textAlign = 'center';
+                const text = d[key] + suffix;
+                ctx.font = barW < 30 ? '10px Roboto' : '12px Roboto';
+                ctx.fillText(text, x + barW / 2, y - 6);
+            });
+        }
+
+        function drawGroupedBar(canvas, data) {
+            const { ctx, w, h } = setupCanvas(canvas.id);
+            if (!w || !data.length) return;
+            const maxTTFT = Math.max(...data.map(d => d.ttft)) * 1.1 || 100;
+            const maxToks = Math.max(...data.map(d => d.response_tokens)) * 1.1 || 100;
+            const marginLeft = 40; const marginRight = 20;
+            const availW = w - marginLeft - marginRight;
+            const gap = availW / data.length;
+            const groupW = gap * 0.8;
+            const barW = (groupW - 4) / 2;
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = h - 24 - ((h - 40) * (i / 4));
+                ctx.beginPath(); ctx.moveTo(marginLeft, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+            ctx.font = '10px Roboto'; ctx.textAlign = 'left';
+            ctx.fillStyle = '#e2e3dd'; ctx.fillText("■ 1er Token (ms)", marginLeft, 12);
+            ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillText("■ Total Tokens", marginLeft + 90, 12);
+            data.forEach((d, i) => {
+                const cx = marginLeft + (i * gap) + gap / 2;
+                const x1 = cx - groupW / 2; const x2 = cx + 2;
+                const h1 = (d.ttft / maxTTFT) * (h - 40); const y1 = h - 24 - h1;
+                ctx.fillStyle = d.color;
+                ctx.beginPath(); ctx.roundRect(x1, y1, barW, h1, [4, 4, 0, 0]); ctx.fill();
+                const h2 = (d.response_tokens / maxToks) * (h - 40); const y2 = h - 24 - h2;
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.beginPath(); ctx.roundRect(x2, y2, barW, h2, [4, 4, 0, 0]); ctx.fill();
+                ctx.font = barW < 20 ? '9px Roboto' : '10px Roboto'; ctx.textAlign = 'center';
+                ctx.fillStyle = '#e2e3dd'; ctx.fillText(d.ttft, x1 + barW / 2, y1 - 4);
+                ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillText(d.response_tokens, x2 + barW / 2, y2 - 4);
+            });
+        }
+
+        function drawRadar(canvas, data, maxParams) {
+            const { ctx, w, h } = setupCanvas(canvas.id);
+            if (!w) return;
+            const cx = w / 2, cy = h / 2;
+            const r = Math.min(w, h) / 2 - 40;
+            const feats = ['logic', 'creativity', 'riddles', 'context'];
+            const labels = ['LÓGICA', 'CREATIVIDAD', 'ACERTIJOS', 'CONTEXTO'];
+            if (!data.length) return;
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.fillStyle = '#8d938b';
+            ctx.font = '10px Roboto'; ctx.textAlign = 'center';
+            for (let level = 1; level <= 4; level++) {
+                ctx.beginPath();
+                for (let i = 0; i < 4; i++) {
+                    const ang = (Math.PI * 2 * i) / 4 - Math.PI / 2;
+                    const rad = r * (level / 4);
+                    const x = cx + Math.cos(ang) * rad;
+                    const y = cy + Math.sin(ang) * rad;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.closePath(); ctx.stroke();
+            }
+            labels.forEach((l, i) => {
+                const ang = (Math.PI * 2 * i) / 4 - Math.PI / 2;
+                const x = cx + Math.cos(ang) * (r + 25);
+                const y = cy + Math.sin(ang) * (r + 25);
+                ctx.fillText(l, x, y);
+            });
+            data.forEach(d => {
+                ctx.beginPath();
+                const scaleFactor = d.params / maxParams;
+                const maxCtx = Math.max(...data.map(m => m.context)) || 1;
+                feats.forEach((f, i) => {
+                    const ang = (Math.PI * 2 * i) / 4 - Math.PI / 2;
+                    let val = d[f]; let n = 0;
+                    if (f === 'context') { n = (Math.log10(val || 1) / Math.log10(maxCtx + 1)); }
+                    else { n = (val / 100) * scaleFactor; }
+                    n = Math.max(0.05, Math.min(1, n));
+                    const x = cx + Math.cos(ang) * (r * n);
+                    const y = cy + Math.sin(ang) * (r * n);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.strokeStyle = d.color; ctx.lineWidth = 3; ctx.stroke();
+                ctx.fillStyle = d.color + '33'; ctx.fill();
+            });
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
